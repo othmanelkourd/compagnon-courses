@@ -11,4 +11,6 @@ plugins {
     alias(libs.plugins.sqldelight) apply false
     alias(libs.plugins.kover) apply false
     alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.google.services) apply false
+    alias(libs.plugins.firebase.crashlytics) apply false
 }

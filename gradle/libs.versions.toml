@@ -25,6 +25,10 @@ kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0"
 koin = "4.2.2"
 kermit = "2.2.0"
+# Firebase (Android). The BoM aligns the SDK versions; the Gradle plugins have their own.
+firebase-bom = "35.2.0"
+google-services = "4.6.0"
+firebase-crashlytics-plugin = "3.0.8"
 # SQLDelight (local database of the apps). 2.4.1 is built with Kotlin 2.3.10, read fine by Kotlin 2.4.20.
 sqldelight = "2.4.1"
 
@@ -57,6 +61,8 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
+firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 
 # --- SQLDelight ---
 sqldelight-runtime = { module = "app.cash.sqldelight:runtime", version.ref = "sqldelight" }
@@ -111,6 +117,8 @@ mokkery = { id = "dev.mokkery", version.ref = "mokkery" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
+google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
+firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebase-crashlytics-plugin" }
 
 # Convention plugins from build-logic (no version: they come from the included build)
 compagnon-kmp-library = { id = "compagnon.kmp.library" }

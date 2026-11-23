@@ -1,8 +1,10 @@
 package com.compagnon.courses.core.data
 
 import app.cash.sqldelight.db.SqlDriver
+import co.touchlab.kermit.Logger
 import com.compagnon.courses.core.database.CompagnonDatabase
 import com.compagnon.courses.core.database.createDatabase
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,10 +27,20 @@ fun dataModule(scope: CatalogScope = CatalogScope.DEFAULT): Module = module {
     single { createDatabase(get<SqlDriver>()) }
     single { CatalogRepository(database = get(), clock = get()) }
     single {
-        CatalogUpdater(catalog = get(), scope = scope, appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        CatalogUpdater(catalog = get(), scope = scope, appScope = appScope())
     }
     factory { get<CatalogUpdater>().currentScope }
     single { HouseholdRepository(database = get(), country = get<CatalogScope>().country, clock = get()) }
     single { ShoppingListRepository(database = get(), ids = get(), clock = get()) }
     single { QuestionRepository(database = get(), households = get(), ids = get(), clock = get()) }
 }
+
+/**
+ * The scope of the app-wide jobs, which outlive the screens. A failed job is logged as an error (a non-fatal crash
+ * report in release builds) instead of crashing the app; the other jobs go on.
+ */
+private fun appScope(): CoroutineScope = CoroutineScope(
+    SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, error ->
+        Logger.withTag("AppScope").e(error) { "A background job of the app failed" }
+    },
+)

@@ -4,6 +4,13 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Firebase only when its configuration is present (androidApp/google-services.json, not committed: downloaded from
+// the Firebase console). Without it (CI, clones of the public repository) the app builds and runs without Firebase.
+if (file("google-services.json").exists()) {
+    apply(plugin = libs.plugins.google.services.get().pluginId)
+    apply(plugin = libs.plugins.firebase.crashlytics.get().pluginId)
+}
+
 // The upload key of Google Play (Play App Signing signs the published app with its own key), from
 // ~/.gradle/gradle.properties, never from the repository: ocimio.upload.storeFile, ocimio.upload.storePassword,
 // ocimio.upload.keyAlias, ocimio.upload.keyPassword (docs/PUBLICATION.md). Without them, the release is signed with
@@ -22,6 +29,8 @@ android {
         // version users see (MARKETING_VERSION on iOS).
         versionCode = 1
         versionName = "1.0.0"
+        // Crashlytics collects nothing from debug builds (see AndroidManifest.xml).
+        manifestPlaceholders["crashlyticsCollectionEnabled"] = false
     }
 
     signingConfigs {
@@ -41,6 +50,7 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
+            manifestPlaceholders["crashlyticsCollectionEnabled"] = true
         }
     }
 
@@ -82,6 +92,8 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
     implementation(libs.koin.compose.viewmodel)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.crashlytics)
     debugImplementation(libs.androidx.compose.uiTooling)
 
     testImplementation(libs.junit4)

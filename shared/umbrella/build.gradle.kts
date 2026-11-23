@@ -36,6 +36,7 @@ kotlin {
             api(projects.shared.feature.onboarding)
             api(projects.shared.feature.about)
             api(projects.shared.core.data)
+            api(projects.shared.core.observability)
             implementation(projects.shared.core.database)
             api(libs.koin.core)
         }

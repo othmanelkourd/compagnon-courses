@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Firebase: crash reports (Crashlytics), and later usage statistics with the user's consent. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!--
-        Backup of the user data (lists, history, household), the only copy in a build without server (ADR-013):
+        Backup of the user data (lists, history, household), which exists only on the phone:
         backup_rules.xml for Android 11 and lower, data_extraction_rules.xml for Android 12+.
     -->
     <application
@@ -14,6 +17,11 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Compagnon">
+
+        <!-- false in debug builds, true in release (manifestPlaceholders in build.gradle.kts). -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="${crashlyticsCollectionEnabled}" />
 
         <activity
             android:name=".MainActivity"
