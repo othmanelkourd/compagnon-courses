@@ -49,6 +49,7 @@ import com.compagnon.courses.android.ui.components.AppIcons
 import com.compagnon.courses.android.ui.components.CompagnonIconButton
 import com.compagnon.courses.android.ui.components.IconButtonStyle
 import com.compagnon.courses.android.ui.components.ProgressBar
+import com.compagnon.courses.android.ui.components.SecondaryButton
 import com.compagnon.courses.android.ui.components.pressScale
 import com.compagnon.courses.android.ui.components.resolve
 import com.compagnon.courses.android.ui.components.riseIn
@@ -62,6 +63,8 @@ import com.compagnon.courses.android.ui.theme.CompagnonShapes
 import com.compagnon.courses.android.ui.theme.CompagnonSpacing
 import com.compagnon.courses.android.ui.theme.CompagnonType
 import com.compagnon.courses.core.model.illustration.Illustrations
+import com.compagnon.courses.feature.about.PrivacyUiState
+import com.compagnon.courses.feature.about.PrivacyViewModel
 import com.compagnon.courses.feature.catalog.CatalogStatusUiState
 import com.compagnon.courses.feature.catalog.CatalogStatusViewModel
 import com.compagnon.courses.feature.lists.ShoppingListUiState
@@ -72,7 +75,8 @@ import java.time.LocalDate
 
 /**
  * « Accueil »: « Faire le point » (a question session), « Ma liste » with its count, « Mon foyer » with the
- * [household] summary, and the catalog status. Creating the catalog ViewModel syncs the local catalog.
+ * [household] summary, the consent card until usage statistics are answered, and the catalog status. Creating the
+ * catalog ViewModel syncs the local catalog.
  */
 @Composable
 fun HomeScreen(
@@ -84,13 +88,17 @@ fun HomeScreen(
     onOpenAbout: () -> Unit = {},
     catalogViewModel: CatalogStatusViewModel = koinViewModel(),
     listViewModel: ShoppingListViewModel = koinViewModel(),
+    privacyViewModel: PrivacyViewModel = koinViewModel(),
 ) {
     val catalog by catalogViewModel.state.collectAsStateWithLifecycle()
     val list by listViewModel.state.collectAsStateWithLifecycle()
+    val privacy by privacyViewModel.state.collectAsStateWithLifecycle()
     HomeContent(
         catalog = catalog,
         list = list,
         household = household,
+        privacy = privacy,
+        onUsageStatistics = privacyViewModel::setUsageStatistics,
         onStartSession = onStartSession,
         onOpenList = onOpenList,
         onOpenHousehold = onOpenHousehold,
@@ -101,7 +109,8 @@ fun HomeScreen(
 
 /**
  * Stateless home screen: today's date and the headline, the big « Faire le point » card, « Ma liste », « Mon foyer »
- * (when the [household] is known), and the catalog at the foot, on two halos. Only data that exists is shown (no
+ * (when the [household] is known), the consent card ([PrivacyUiState.askConsent]), and the catalog at the foot, on
+ * two halos. Only data that exists is shown (no
  * first name, no planned day, no statistics). The blocks come in one after the other (animation 2).
  */
 @Composable
@@ -114,6 +123,8 @@ internal fun HomeContent(
     household: HouseholdSummaryUi? = null,
     onOpenHousehold: () -> Unit = {},
     onOpenAbout: () -> Unit = {},
+    privacy: PrivacyUiState = PrivacyUiState(),
+    onUsageStatistics: (Boolean) -> Unit = {},
     today: LocalDate = LocalDate.now(),
 ) {
     Box(
@@ -166,6 +177,9 @@ internal fun HomeContent(
                 ListCard(list = list, onOpenList = onOpenList, modifier = Modifier.riseIn(index = 2))
                 if (household != null) {
                     HouseholdCard(household = household, onClick = onOpenHousehold, modifier = Modifier.riseIn(index = 3))
+                }
+                if (privacy.askConsent) {
+                    ConsentCard(onAnswer = onUsageStatistics, modifier = Modifier.riseIn(index = 4))
                 }
             }
             CatalogFooter(
@@ -393,6 +407,52 @@ private fun HouseholdCard(household: HouseholdSummaryUi, onClick: () -> Unit, mo
             )
         }
         Icon(AppIcons.ChevronRight, contentDescription = null, tint = CompagnonColors.InkMuted, modifier = Modifier.size(20.dp))
+    }
+}
+
+/**
+ * « Aider à améliorer Ocimio ? »: what usage statistics are, and two buttons of the same weight (refusing is as easy
+ * as accepting). Shown until answered; the answer can be changed in « À propos ».
+ */
+@Composable
+private fun ConsentCard(onAnswer: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(CompagnonShapes.BlockLarge)
+            .background(CompagnonColors.Surface)
+            .border(1.dp, CompagnonColors.Line, CompagnonShapes.BlockLarge)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.consent_title),
+            style = CompagnonType.ListRow.copy(fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold),
+            color = CompagnonColors.Ink,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = stringResource(R.string.consent_body),
+            style = CompagnonType.Secondary,
+            color = CompagnonColors.InkSoft,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SecondaryButton(
+                text = stringResource(R.string.consent_refuse),
+                onClick = { onAnswer(false) },
+                minHeight = 48.dp,
+                modifier = Modifier.weight(1f),
+            )
+            SecondaryButton(
+                text = stringResource(R.string.consent_accept),
+                onClick = { onAnswer(true) },
+                minHeight = 48.dp,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 

@@ -1,11 +1,13 @@
 import Shared
 import SwiftUI
 
-/// « Accueil » (mockup `Main`): start a question session, open the list and « Mon foyer », and the catalog status at
-/// the bottom. Only data that exists is shown: no first name, no planned shopping day, no statistics tiles.
+/// « Accueil » (mockup `Main`): start a question session, open the list and « Mon foyer », the consent card until usage
+/// statistics are answered, and the catalog status at the bottom. Only data that exists is shown: no first name, no
+/// planned shopping day, no statistics tiles.
 struct HomeView: View {
     let catalog: CatalogStatusModel
     let list: ShoppingListModel
+    let privacy: PrivacyModel
     let household: HouseholdSummaryUi
     let onStartSession: () -> Void
     let onOpenList: () -> Void
@@ -20,7 +22,9 @@ struct HomeView: View {
             onStartSession: onStartSession,
             onOpenList: onOpenList,
             onOpenHousehold: onOpenHousehold,
-            onOpenAbout: onOpenAbout
+            onOpenAbout: onOpenAbout,
+            privacy: privacy.state,
+            onUsageStatistics: privacy.setUsageStatistics
         )
     }
 }
@@ -34,6 +38,8 @@ struct HomeContent: View {
     let onOpenList: () -> Void
     let onOpenHousehold: () -> Void
     var onOpenAbout: () -> Void = {}
+    var privacy = PrivacyUiState(askConsent: false, usageStatistics: false)
+    var onUsageStatistics: (Bool) -> Void = { _ in }
 
     var body: some View {
         GeometryReader { proxy in
@@ -48,6 +54,10 @@ struct HomeContent: View {
                         .cascade(2)
                     HouseholdCard(summary: household, action: onOpenHousehold)
                         .cascade(3)
+                    if privacy.askConsent {
+                        ConsentCard(onAnswer: onUsageStatistics)
+                            .cascade(4)
+                    }
                     Spacer(minLength: 12)
                     CatalogStatusFooter(catalog: catalogStatus)
                         .cascade(4)
@@ -249,6 +259,39 @@ private struct MyListCard: View {
         } else {
             Text("Chargement…")
         }
+    }
+}
+
+/// « Aider à améliorer Ocimio ? »: what usage statistics are, and two buttons of the same weight (refusing is as easy
+/// as accepting). Shown until answered; the answer can be changed in « À propos ».
+private struct ConsentCard: View {
+    let onAnswer: (Bool) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Aider à améliorer Ocimio\u{00A0}?")
+                .textStyle(.cardTitle)
+                .foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text("""
+                Partager des statistiques d'usage anonymes\u{00A0}: écrans ouverts, durée des questionnaires. Jamais \
+                vos réponses ni votre foyer. Modifiable à tout moment dans «\u{00A0}À propos\u{00A0}».
+                """)
+                .textStyle(.secondary)
+                .foregroundStyle(Palette.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                Button { onAnswer(false) } label: { Text("Refuser") }
+                    .buttonStyle(.secondary(height: 48))
+                Button { onAnswer(true) } label: { Text("Accepter") }
+                    .buttonStyle(.secondary(height: 48))
+            }
+            .padding(.top, 8)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: .rect(cornerRadius: Radius.homeListCard))
+        .overlay { RoundedRectangle(cornerRadius: Radius.homeListCard).strokeBorder(Palette.line, lineWidth: 1) }
     }
 }
 

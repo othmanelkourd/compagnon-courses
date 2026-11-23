@@ -25,6 +25,7 @@ struct RootView: View {
     @State private var path: [AppRoute] = []
     @State private var catalog = CatalogStatusModel()
     @State private var list = ShoppingListModel()
+    @State private var privacy = PrivacyModel()
 
     var body: some View {
         ZStack {
@@ -65,6 +66,7 @@ struct RootView: View {
             HomeView(
                 catalog: catalog,
                 list: list,
+                privacy: privacy,
                 household: household,
                 onStartSession: { path.append(.questionnaire) },
                 onOpenList: { path.append(.list) },
@@ -89,7 +91,7 @@ struct RootView: View {
                         }
                     }
                 case .about:
-                    AboutView(catalogStatus: catalog.state, onOpenLicenses: { path.append(.licenses) })
+                    AboutView(catalogStatus: catalog.state, privacy: privacy) { path.append(.licenses) }
                 case .licenses:
                     LicensesView()
                 }
@@ -100,6 +102,9 @@ struct RootView: View {
         }
         .task {
             await list.observe()
+        }
+        .task {
+            await privacy.observe()
         }
     }
 }

@@ -831,6 +831,16 @@
         }
       }
     },
+    "Accepter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept"
+          }
+        }
+      }
+    },
     "Acheté tous les %lld jours environ" : {
       "localizations" : {
         "en" : {
@@ -897,6 +907,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adults, children, pets"
+          }
+        }
+      }
+    },
+    "Aider à améliorer Ocimio ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help improve Ocimio?"
           }
         }
       }
@@ -1087,6 +1107,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Undo the last answer"
+          }
+        }
+      }
+    },
+    "Anonymes : écrans ouverts, durée des questionnaires. Jamais vos réponses ni votre foyer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anonymous: screens opened, questionnaire duration. Never your answers or your household."
           }
         }
       }
@@ -2474,6 +2504,16 @@
         }
       }
     },
+    "Partager des statistiques d'usage anonymes : écrans ouverts, durée des questionnaires. Jamais vos réponses ni votre foyer. Modifiable à tout moment dans « À propos »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share anonymous usage statistics: screens opened, questionnaire duration. Never your answers or your household. You can change this at any time in “About”."
+          }
+        }
+      }
+    },
     "Partager la liste" : {
       "localizations" : {
         "en" : {
@@ -2896,6 +2936,16 @@
         }
       }
     },
+    "Refuser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decline"
+          }
+        }
+      }
+    },
     "Reposée à la fin du questionnaire" : {
       "localizations" : {
         "en" : {
@@ -3167,6 +3217,16 @@
         }
       }
     },
+    "Statistiques d'usage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage statistics"
+          }
+        }
+      }
+    },
     "Supprimer" : {
       "localizations" : {
         "en" : {
@@ -3333,16 +3393,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start again from the beginning"
-          }
-        }
-      }
-    },
-    "Tout reste sur votre téléphone : Ocimio n'a pas de compte, ne se connecte pas à internet et ne collecte aucune donnée. Vos listes et votre historique font partie de la sauvegarde de votre téléphone." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everything stays on your phone: Ocimio has no account, never goes online and collects no data. Your lists and history are part of your phone's backup."
           }
         }
       }
@@ -3563,6 +3613,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your staples, in your usual quantities. Uncheck what you don't need this time."
+          }
+        }
+      }
+    },
+    "Vos listes, vos réponses et votre foyer restent sur votre téléphone : Ocimio n'a pas de compte. Si l'app plante, un rapport anonyme est envoyé à Google Firebase pour corriger le problème. Les statistiques d'usage ne sont envoyées que si vous l'acceptez. Vos listes et votre historique font partie de la sauvegarde de votre téléphone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your lists, answers and household stay on your phone: Ocimio has no account. If the app crashes, an anonymous report is sent to Google Firebase so the problem can be fixed. Usage statistics are only sent if you agree. Your lists and history are part of your phone's backup."
           }
         }
       }

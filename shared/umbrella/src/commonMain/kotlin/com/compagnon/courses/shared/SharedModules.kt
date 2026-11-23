@@ -3,6 +3,7 @@ package com.compagnon.courses.shared
 import com.compagnon.courses.core.data.CatalogScope
 import com.compagnon.courses.core.data.dataModule
 import com.compagnon.courses.core.observability.CrashReporter
+import com.compagnon.courses.feature.about.aboutFeatureModule
 import com.compagnon.courses.feature.catalog.catalogFeatureModule
 import com.compagnon.courses.feature.lists.listsFeatureModule
 import com.compagnon.courses.feature.onboarding.onboardingFeatureModule
@@ -32,6 +33,7 @@ fun sharedModules(
     questionFlowModule,
     listsFeatureModule,
     onboardingFeatureModule,
+    aboutFeatureModule,
 )
 
 /** The [app.cash.sqldelight.db.SqlDriver] of the platform (closed with the Koin application). */

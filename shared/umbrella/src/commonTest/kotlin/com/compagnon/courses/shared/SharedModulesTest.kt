@@ -4,6 +4,7 @@ import app.cash.sqldelight.db.SqlDriver
 import com.compagnon.courses.core.data.CatalogScope
 import com.compagnon.courses.core.data.CatalogUpdater
 import com.compagnon.courses.core.testing.createInMemoryDriver
+import com.compagnon.courses.feature.about.PrivacyViewModel
 import com.compagnon.courses.feature.catalog.CatalogStatusViewModel
 import com.compagnon.courses.feature.lists.ShoppingListUiState
 import com.compagnon.courses.feature.lists.ShoppingListViewModel
@@ -105,6 +106,15 @@ class SharedModulesTest {
                 },
             ).step,
         )
+        app.close()
+    }
+
+    @Test
+    fun sharedGraphProvidesThePrivacyChoices() = runTest {
+        val app = koinApplication { modules(sharedModules(CatalogScope.forDevice("fr-FR")) + inMemoryDatabaseModule()) }
+
+        val privacy = app.koin.get<PrivacyViewModel>()
+        assertTrue(privacy.state.first { it.askConsent }.askConsent)
         app.close()
     }
 }

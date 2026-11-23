@@ -84,4 +84,15 @@ class KoinIosTest {
         assertEquals(OnboardingStep.OVERVIEW, ready.step)
         owner.clear()
     }
+
+    @Test
+    fun providerCreatesAnOwnedPrivacyViewModel() = runTest {
+        startSharedKoin(overrides = listOf(inMemoryDatabaseModule()))
+        val owner = ViewModelOwner()
+
+        val privacy = PrivacyViewModelProvider().create(owner = owner)
+
+        assertTrue(privacy.state.first { it.askConsent }.askConsent)
+        owner.clear()
+    }
 }

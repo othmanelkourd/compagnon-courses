@@ -14,8 +14,8 @@ class SchemaTest {
     private val database = createDatabase(driver)
 
     @Test
-    fun theSchemaIsVersionThreeWithEveryTable() {
-        assertEquals(3L, CompagnonDatabase.Schema.version)
+    fun theSchemaIsVersionFourWithEveryTable() {
+        assertEquals(4L, CompagnonDatabase.Schema.version)
         val tables = driver.executeQuery(
             identifier = null,
             sql = "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
@@ -28,10 +28,10 @@ class SchemaTest {
         ).value
         assertEquals(
             listOf(
-                "catalog_category", "catalog_product", "catalog_product_tag", "catalog_state", "catalog_storage_zone",
-                "catalog_unit", "household_product_pref", "household_product_stats", "household_profile", "list_item",
-                "purchase_event", "question_answer", "question_session", "question_session_event",
-                "shopping_list",
+                "app_settings", "catalog_category", "catalog_product", "catalog_product_tag", "catalog_state",
+                "catalog_storage_zone", "catalog_unit", "household_product_pref", "household_product_stats",
+                "household_profile", "list_item", "purchase_event", "question_answer", "question_session",
+                "question_session_event", "shopping_list",
             ),
             tables,
         )
