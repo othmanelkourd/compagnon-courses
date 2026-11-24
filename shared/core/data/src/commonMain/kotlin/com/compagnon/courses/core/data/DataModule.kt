@@ -16,8 +16,9 @@ import kotlin.time.Clock
 
 /**
  * Koin definitions of the local data: [CatalogScope], [Clock], [IdGenerator], [CompagnonDatabase], the
- * repositories (privacy settings included) and the [CatalogUpdater] (started by the apps at launch). Requires a
- * [SqlDriver] (one per platform, see `:shared:umbrella`). The catalog comes from the app itself (ADR-012).
+ * repositories (privacy settings included), the [CatalogUpdater] and the [TelemetryController] (both started by the
+ * apps at launch). Requires a [SqlDriver] (one per platform) and the app's `Analytics` (see `:shared:umbrella`).
+ * The catalog comes from the app itself (ADR-012).
  */
 @OptIn(ExperimentalObjCRefinement::class)
 @HiddenFromObjC
@@ -34,6 +35,7 @@ fun dataModule(scope: CatalogScope = CatalogScope.DEFAULT): Module = module {
     single { ShoppingListRepository(database = get(), ids = get(), clock = get()) }
     single { QuestionRepository(database = get(), households = get(), ids = get(), clock = get()) }
     single { PrivacySettingsRepository(database = get(), clock = get()) }
+    single { TelemetryController(privacy = get(), analytics = get(), appScope = appScope()) }
 }
 
 /**

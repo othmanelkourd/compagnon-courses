@@ -123,13 +123,15 @@ internal fun AboutContent(
                 color = CompagnonColors.Ink,
                 modifier = Modifier.padding(16.dp),
             )
-            BlockDivider()
-            SwitchRow(
-                title = stringResource(R.string.about_usage_statistics),
-                body = stringResource(R.string.about_usage_statistics_body),
-                checked = privacy.usageStatistics,
-                onCheckedChange = onUsageStatistics,
-            )
+            if (privacy.statisticsAvailable) {
+                BlockDivider()
+                SwitchRow(
+                    title = stringResource(R.string.about_usage_statistics),
+                    body = stringResource(R.string.about_usage_statistics_body),
+                    checked = privacy.usageStatistics,
+                    onCheckedChange = onUsageStatistics,
+                )
+            }
         }
         if (catalog.version != null) {
             SectionBlock(title = stringResource(R.string.about_catalog_title)) {

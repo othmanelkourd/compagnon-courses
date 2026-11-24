@@ -16,6 +16,8 @@ kotlin {
             api(projects.shared.core.database)
             implementation(projects.shared.core.catalogBundle)
             api(projects.shared.engine)
+            // Analytics follows the consent stored here (TelemetryController).
+            api(projects.shared.core.observability)
             api(libs.kotlinx.coroutines.core)
             api(libs.koin.core)
             implementation(libs.kotlinx.serialization.json)

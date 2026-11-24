@@ -23,12 +23,14 @@ import com.compagnon.courses.android.list.ShoppingListScreen
 import com.compagnon.courses.android.onboarding.OnboardingScreen
 import com.compagnon.courses.android.questions.QuestionnaireScreen
 import com.compagnon.courses.android.ui.theme.CompagnonColors
+import com.compagnon.courses.core.observability.Analytics
 import com.compagnon.courses.feature.onboarding.AppGateEvent
 import com.compagnon.courses.feature.onboarding.AppGateUiState
 import com.compagnon.courses.feature.onboarding.AppGateViewModel
 import com.compagnon.courses.feature.onboarding.HouseholdSummaryUi
 import com.compagnon.courses.feature.onboarding.OnboardingExit
 import com.compagnon.courses.feature.onboarding.OnboardingMode
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -77,6 +79,13 @@ private fun AppNavDisplay(
     val backStack = rememberNavBackStack(HomeKey)
     // At the root, NavDisplay leaves the system back to the platform (the app goes to the background).
     val goBack: () -> Unit = { AppNavigation.back(backStack) }
+    val analytics = koinInject<Analytics>()
+    val top = backStack.lastOrNull()
+
+    // One screen view per screen shown (dropped without consent, see Analytics).
+    LaunchedEffect(top) {
+        top?.let(AppNavigation::screenOf)?.let(analytics::logScreen)
+    }
 
     LaunchedEffect(startSession) {
         if (startSession) {

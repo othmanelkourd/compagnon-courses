@@ -17,6 +17,6 @@ import kotlin.native.HiddenFromObjC
 val onboardingFeatureModule: Module = module {
     viewModel { AppGateViewModel(households = get(), catalog = get()) }
     viewModel { params ->
-        OnboardingViewModel(mode = params.get(), households = get(), catalog = get(), scope = get())
+        OnboardingViewModel(mode = params.get(), households = get(), catalog = get(), scope = get(), analytics = get())
     }
 }

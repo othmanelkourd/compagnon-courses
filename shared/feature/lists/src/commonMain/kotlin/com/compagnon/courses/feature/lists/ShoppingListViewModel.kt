@@ -18,6 +18,8 @@ import com.compagnon.courses.core.model.UnitCatalog
 import com.compagnon.courses.core.model.format.QuantityFormatter
 import com.compagnon.courses.core.model.format.capitalizedFirst
 import com.compagnon.courses.core.model.illustration.Illustrations
+import com.compagnon.courses.core.observability.Analytics
+import com.compagnon.courses.core.observability.AppEvent
 import com.compagnon.courses.engine.QuantityAdvisor
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +41,7 @@ class ShoppingListViewModel(
     private val lists: ShoppingListRepository,
     private val catalog: CatalogRepository,
     private val households: HouseholdRepository,
+    private val analytics: Analytics = Analytics.NONE,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<ShoppingListUiState>(ShoppingListUiState.Loading)
@@ -72,8 +75,11 @@ class ShoppingListViewModel(
             ShoppingListEvent.DismissUndo -> local.value = local.value.copy(undo = null)
             is ShoppingListEvent.Search -> search(event.query)
             is ShoppingListEvent.AddProduct -> addProduct(ProductId(event.productId))
-            is ShoppingListEvent.AddFreeText -> action { lists.addFreeText(event.text) }
-            ShoppingListEvent.CompleteList -> action(clearsUndo = true) { lists.completeList() }
+            is ShoppingListEvent.AddFreeText -> action {
+                lists.addFreeText(event.text)
+                analytics.logEvent(AppEvent.ListItemAdded(AppEvent.ItemSource.FREE_TEXT))
+            }
+            ShoppingListEvent.CompleteList -> completeList()
             ShoppingListEvent.Retry -> if (_state.value is ShoppingListUiState.Error) observe()
         }
     }
@@ -124,7 +130,19 @@ class ShoppingListViewModel(
             ?: return
         val units = latest?.catalog?.units ?: UnitCatalog.EMPTY
         val quantity = defaultQuantity(product, units) ?: return
-        action { lists.addProduct(id, quantity) }
+        action {
+            lists.addProduct(id, quantity)
+            analytics.logEvent(AppEvent.ListItemAdded(AppEvent.ItemSource.CATALOG))
+        }
+    }
+
+    /** « Courses terminées »: the list is closed (counts in ranges for usage statistics). */
+    private fun completeList() {
+        val items = latest?.list?.items.orEmpty()
+        action(clearsUndo = true) {
+            lists.completeList()
+            analytics.logEvent(AppEvent.ListCompleted(items = items.size, checked = items.count { it.isChecked }))
+        }
     }
 
     private fun search(query: String) {

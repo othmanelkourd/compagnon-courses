@@ -58,25 +58,10 @@ struct AboutView: View {
                         .foregroundStyle(Palette.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(16)
-                    BlockDivider()
-                    Toggle(isOn: $privacy.usageStatistics) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Statistiques d'usage")
-                                .textStyle(.listRow)
-                                .foregroundStyle(Palette.ink)
-                            Text("""
-                                Anonymes\u{00A0}: écrans ouverts, durée des questionnaires. Jamais vos réponses ni \
-                                votre foyer.
-                                """)
-                                .textStyle(.secondary)
-                                .foregroundStyle(Palette.inkSoft)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                    if privacy.state.statisticsAvailable {
+                        BlockDivider()
+                        usageStatisticsToggle
                     }
-                    .tint(Palette.basil)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    .frame(minHeight: 56)
                 }
                 .blockStyle()
             }
@@ -103,6 +88,28 @@ struct AboutView: View {
                 .blockStyle()
             }
         }
+    }
+
+    /// The « Statistiques d'usage » switch (only in builds with Firebase).
+    private var usageStatisticsToggle: some View {
+        Toggle(isOn: $privacy.usageStatistics) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Statistiques d'usage")
+                    .textStyle(.listRow)
+                    .foregroundStyle(Palette.ink)
+                Text("""
+                    Anonymes\u{00A0}: écrans ouverts, durée des questionnaires. Jamais vos réponses ni \
+                    votre foyer.
+                    """)
+                    .textStyle(.secondary)
+                    .foregroundStyle(Palette.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .tint(Palette.basil)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(minHeight: 56)
     }
 }
 

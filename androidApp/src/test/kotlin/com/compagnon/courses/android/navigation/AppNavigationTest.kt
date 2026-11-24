@@ -1,6 +1,7 @@
 package com.compagnon.courses.android.navigation
 
 import androidx.navigation3.runtime.NavKey
+import com.compagnon.courses.core.observability.AppScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -81,5 +82,15 @@ class AppNavigationTest {
         AppNavigation.leaveHousehold(stack, startSession = true)
 
         assertEquals(listOf(HomeKey, QuestionnaireKey), stack)
+    }
+
+    @Test
+    fun everyScreenButTheHouseholdIsReportedByTheNavigation() {
+        assertEquals(AppScreen.HOME, AppNavigation.screenOf(HomeKey))
+        assertEquals(AppScreen.QUESTIONNAIRE, AppNavigation.screenOf(QuestionnaireKey))
+        assertEquals(AppScreen.LIST, AppNavigation.screenOf(ShoppingListKey))
+        assertEquals(AppScreen.ABOUT, AppNavigation.screenOf(AboutKey))
+        assertEquals(AppScreen.LICENSES, AppNavigation.screenOf(LicensesKey))
+        assertEquals(null, AppNavigation.screenOf(HouseholdKey))
     }
 }

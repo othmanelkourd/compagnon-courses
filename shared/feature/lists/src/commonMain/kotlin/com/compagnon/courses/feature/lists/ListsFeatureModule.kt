@@ -14,5 +14,5 @@ import kotlin.native.HiddenFromObjC
 @OptIn(ExperimentalObjCRefinement::class)
 @HiddenFromObjC
 val listsFeatureModule: Module = module {
-    viewModel { ShoppingListViewModel(lists = get(), catalog = get(), households = get()) }
+    viewModel { ShoppingListViewModel(lists = get(), catalog = get(), households = get(), analytics = get()) }
 }

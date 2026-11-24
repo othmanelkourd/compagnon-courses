@@ -94,6 +94,7 @@ dependencies {
     implementation(libs.koin.compose.viewmodel)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.analytics)
     debugImplementation(libs.androidx.compose.uiTooling)
 
     testImplementation(libs.junit4)

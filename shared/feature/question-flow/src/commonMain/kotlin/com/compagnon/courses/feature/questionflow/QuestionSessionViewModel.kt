@@ -14,6 +14,8 @@ import com.compagnon.courses.core.model.ListId
 import com.compagnon.courses.core.model.ProductId
 import com.compagnon.courses.core.model.Quantity
 import com.compagnon.courses.core.model.UnitPolicy
+import com.compagnon.courses.core.observability.Analytics
+import com.compagnon.courses.core.observability.AppEvent
 import com.compagnon.courses.engine.DomainError
 import com.compagnon.courses.engine.HapticKind
 import com.compagnon.courses.engine.SessionEffect
@@ -39,6 +41,7 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.random.Random
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 /**
@@ -51,6 +54,8 @@ import kotlin.time.Instant
  *   and the statistics in one transaction.
  * - Leaving the screen keeps the session open: the next ViewModel resumes it. [QuestionEvent.Abandon] ends it.
  *
+ * Usage statistics ([analytics], with consent): a new session, its completion or abandon, as counts in ranges.
+ *
  * Failures are values of [state] ([QuestionUiState.Error]); this ViewModel never throws.
  */
 class QuestionSessionViewModel(
@@ -60,6 +65,7 @@ class QuestionSessionViewModel(
     private val scope: CatalogScope,
     private val clock: Clock = Clock.System,
     private val random: Random = Random.Default,
+    private val analytics: Analytics = Analytics.NONE,
 ) : ViewModel() {
 
     private val reducer = SessionReducer()
@@ -76,6 +82,7 @@ class QuestionSessionViewModel(
     private var sessionId: SessionId? = null
     private var listId: ListId? = null
     private var locale: String = scope.locale
+    private var startedAt: Instant? = null
     private var mapper: QuestionUiMapper? = null
     private var selection: LocalSelection = LocalSelection(subject = "idle")
     private val answers = mutableListOf<AnswerRecord>()
@@ -167,6 +174,8 @@ class QuestionSessionViewModel(
         val list = lists.activeListId()
         val id = questions.startSession(setup, list)
         begin(id, list, setup)
+        startedAt = clock.now()
+        analytics.logEvent(AppEvent.SessionStarted)
         apply(reducer.reduce(SessionState.Idle, SessionEvent.Start(id, setup.input, list)), event = null, persist = false)
     }
 
@@ -178,6 +187,7 @@ class QuestionSessionViewModel(
             return false
         }
         begin(stored.id, stored.listId, setup)
+        startedAt = stored.plannedAt
         var transition = reducer.reduce(SessionState.Idle, SessionEvent.Start(stored.id, setup.input, stored.listId))
         collectAnswers(transition.effects, stored.plannedAt)
         for ((index, saved) in stored.events.withIndex()) {
@@ -269,11 +279,13 @@ class QuestionSessionViewModel(
         val now = clock.now()
         collectAnswers(transition.effects, now)
         render()
+        reportCompletion(transition.state, from, now)
         for (effect in transition.effects) {
             when (effect) {
                 is SessionEffect.Haptic -> _haptics.tryEmit(effect.kind.toUi())
                 is SessionEffect.Commit -> commit(effect)
                 is SessionEffect.Abandon -> {
+                    analytics.logEvent(AppEvent.SessionAbandoned(effect.stats.answered))
                     val session = (from as? SessionState.Interactive)?.session
                         ?: (from as? SessionState.Paused)?.resumeAt?.session
                         ?: (from as? SessionState.Failed)?.recovery?.session
@@ -283,6 +295,14 @@ class QuestionSessionViewModel(
                 is SessionEffect.PersistAnswer, is SessionEffect.RetractAnswer -> Unit
             }
         }
+    }
+
+    /** The list of the session was just written: `session_completed` (usage statistics, with consent). */
+    private fun reportCompletion(state: SessionState, from: SessionState, now: Instant) {
+        val completed = state as? SessionState.Completed ?: return
+        if (from is SessionState.Completed || completed.stats.abandoned) return
+        val duration = startedAt?.let { now - it } ?: Duration.ZERO
+        analytics.logEvent(AppEvent.SessionCompleted(completed.stats.answered, completed.stats.itemsAdded, duration))
     }
 
     private fun commit(effect: SessionEffect.Commit) {

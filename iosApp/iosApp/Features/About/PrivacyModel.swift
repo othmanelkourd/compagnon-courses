@@ -11,7 +11,7 @@ import Shared
 @MainActor
 @Observable
 final class PrivacyModel {
-    private(set) var state = PrivacyUiState(askConsent: false, usageStatistics: false)
+    private(set) var state = PrivacyUiState(askConsent: false, usageStatistics: false, statisticsAvailable: false)
 
     @ObservationIgnored private let owner = ViewModelOwner()
     @ObservationIgnored private var viewModel: PrivacyViewModel?

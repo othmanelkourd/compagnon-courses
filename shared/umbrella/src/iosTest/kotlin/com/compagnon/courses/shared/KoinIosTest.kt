@@ -92,7 +92,9 @@ class KoinIosTest {
 
         val privacy = PrivacyViewModelProvider().create(owner = owner)
 
-        assertTrue(privacy.state.first { it.askConsent }.askConsent)
+        // No Firebase on iOS yet: nothing to consent to.
+        assertEquals(false, privacy.state.value.statisticsAvailable)
+        assertEquals(false, privacy.state.value.askConsent)
         owner.clear()
     }
 }

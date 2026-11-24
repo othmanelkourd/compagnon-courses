@@ -38,7 +38,7 @@ struct HomeContent: View {
     let onOpenList: () -> Void
     let onOpenHousehold: () -> Void
     var onOpenAbout: () -> Void = {}
-    var privacy = PrivacyUiState(askConsent: false, usageStatistics: false)
+    var privacy = PrivacyUiState(askConsent: false, usageStatistics: false, statisticsAvailable: false)
     var onUsageStatistics: (Bool) -> Void = { _ in }
 
     var body: some View {
