@@ -25,6 +25,10 @@ kotlin {
             export(projects.shared.feature.lists)
             export(projects.shared.feature.onboarding)
             export(projects.shared.feature.about)
+            // CrashReporter, AnalyticsSink and AppScreen: implemented or used by the Swift app.
+            export(projects.shared.core.observability)
+            // Line tables in release builds too: Crashlytics symbolicates the Kotlin frames with the app's dSYM.
+            freeCompilerArgs += "-Xadd-light-debug=enable"
         }
     }
 

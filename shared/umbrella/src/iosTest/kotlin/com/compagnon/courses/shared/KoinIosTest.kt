@@ -1,6 +1,7 @@
 package com.compagnon.courses.shared
 
 import com.compagnon.courses.core.data.CatalogScope
+import com.compagnon.courses.core.observability.CrashReporter
 import com.compagnon.courses.feature.lists.ShoppingListUiState
 import com.compagnon.courses.feature.onboarding.AppGateUiState
 import com.compagnon.courses.feature.onboarding.OnboardingMode
@@ -40,8 +41,8 @@ class KoinIosTest {
 
     @Test
     fun doInitKoinPicksTheCatalogLocaleFromTheDeviceLanguageAndIsIdempotent() {
-        doInitKoin(deviceLanguage = "en_GB")
-        doInitKoin(deviceLanguage = "fr_FR")
+        doInitKoin(deviceLanguage = "en_GB", crashReporter = CrashReporter.NoOp, analyticsSink = null)
+        doInitKoin(deviceLanguage = "fr_FR", crashReporter = CrashReporter.NoOp, analyticsSink = null)
 
         assertEquals("en", KoinPlatform.getKoin().get<CatalogScope>().locale)
     }

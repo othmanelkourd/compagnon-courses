@@ -10,6 +10,17 @@ enum AppRoute: Hashable {
     /// « À propos », then « Licences open source ».
     case about
     case licenses
+
+    /// The screen reported to usage statistics; nil for « Mon foyer », whose onboarding reports each of its steps.
+    var screen: AppScreen? {
+        switch self {
+        case .questionnaire: .questionnaire
+        case .list: .list
+        case .household: nil
+        case .about: .about
+        case .licenses: .licenses
+        }
+    }
 }
 
 /// The root: a plain background while the household is read, the first-run onboarding on the first launch, then the
@@ -105,6 +116,13 @@ struct RootView: View {
         }
         .task {
             await privacy.observe()
+        }
+        // One screen view per screen shown (dropped without consent, see the shared `Analytics`).
+        .onChange(of: path, initial: true) { _, newPath in
+            let screen = newPath.last.map { $0.screen } ?? .home
+            if let screen {
+                ScreenReporter().report(screen: screen)
+            }
         }
     }
 }
