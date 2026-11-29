@@ -227,7 +227,9 @@
     <string name="list_empty_text">Answer a few questions, or add an item above.</string>
     <string name="list_complete">Shopping done</string>
     <string name="list_complete_title">Shopping done?</string>
-    <string name="list_complete_text">Checked items are saved as bought. The others stay on your next list.</string>
+    <string name="list_complete_text">Every item is checked and saved as bought. A new, empty list starts.</string>
+    <string name="list_check_section">Check all</string>
+    <string name="list_check_section_a11y">Check all: %1$s</string>
     <string name="list_complete_confirm">Finish</string>
     <string name="list_error_action">The change could not be saved</string>
     <string name="list_error_title">List unavailable</string>

@@ -88,11 +88,27 @@ internal fun ListBlock(
     )
 }
 
-/** A block of rows with its section overline above (« FRUITS ET LÉGUMES »). */
+/**
+ * A block of rows with its section overline above (« FRUITS ET LÉGUMES »), and an optional [action] at the end of
+ * the overline (« Tout cocher »).
+ */
 @Composable
-internal fun SectionBlock(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+internal fun SectionBlock(
+    title: String,
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Overline(text = title, modifier = Modifier.padding(horizontal = 6.dp))
+        if (action == null) {
+            Overline(text = title, modifier = Modifier.padding(horizontal = 6.dp))
+        } else {
+            // At least the button's height, so that the list does not jump when the action goes away.
+            Row(modifier = Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Overline(text = title, modifier = Modifier.weight(1f).padding(horizontal = 6.dp))
+                action()
+            }
+        }
         ListBlock(content = content)
     }
 }

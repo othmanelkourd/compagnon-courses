@@ -90,8 +90,5 @@ UPDATE list_item SET deleted_at = :deletedAt, version = version + 1 WHERE id = :
 restore:
 UPDATE list_item SET deleted_at = NULL, version = version + 1 WHERE id = :id;
 
-moveItem:
-UPDATE list_item SET list_id = :listId, position = :position, version = version + 1 WHERE id = :id;
-
 countOpenItems:
 SELECT count(*) FROM list_item WHERE list_id = :listId AND deleted_at IS NULL AND checked_at IS NULL;

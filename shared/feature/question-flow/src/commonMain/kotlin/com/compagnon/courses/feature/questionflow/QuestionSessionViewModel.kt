@@ -135,6 +135,7 @@ class QuestionSessionViewModel(
                 },
             )
             is QuestionEvent.StepQuantity -> stepCard(event.increment)
+            is QuestionEvent.SelectQuantity -> selectCardQuantity(event.quantity)
             is QuestionEvent.SelectUnit -> selectUnit(event.unit)
             is QuestionEvent.AnswerGate -> dispatch(SessionEvent.Gate(event.yes))
             is QuestionEvent.Search -> search(event.query)
@@ -362,6 +363,14 @@ class QuestionSessionViewModel(
         val policy = asking.card.item.product.policyFor(current.unit) ?: return
         val next = step(policy, current, increment) ?: return
         selection = selection.copy(cardQuantity = next)
+        render()
+    }
+
+    private fun selectCardQuantity(value: QuantityValue) {
+        val asking = engine as? SessionState.Asking
+        val quantity = QuestionUiMapper.unitOf(value)
+        if (asking == null || quantity == null || asking.card.item.product.policyFor(quantity.unit) == null) return
+        selection = selection.copy(cardQuantity = quantity)
         render()
     }
 

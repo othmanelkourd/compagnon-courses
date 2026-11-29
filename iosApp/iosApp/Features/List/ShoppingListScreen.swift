@@ -7,8 +7,16 @@ struct ShoppingListScreen: View {
     let model: ShoppingListModel
     let onStartSession: () -> Void
 
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         ShoppingListContent(state: model.state, send: model.send, onStartSession: onStartSession)
+            // « Courses terminées » saved: back to « Accueil ».
+            .task {
+                for await _ in model.completions {
+                    dismiss()
+                }
+            }
     }
 }
 
@@ -48,7 +56,7 @@ struct ShoppingListContent: View {
                 send(ShoppingListEventCompleteList.shared)
             }
         } message: {
-            Text("Les articles cochés sont enregistrés comme achetés. Les autres restent sur votre prochaine liste.")
+            Text("Tous les articles sont cochés et enregistrés comme achetés. Une nouvelle liste vide commence.")
         }
     }
 
@@ -115,9 +123,10 @@ struct ShoppingListContent: View {
                 EmptyView()
             } else {
                 ForEach(loaded.sections, id: \.categoryId) { section in
-                    Overline(text: section.title.map { Text(verbatim: $0) } ?? Text("Autres"))
-                        .padding(.horizontal, 6)
-                        .padding(.bottom, 6)
+                    ListSectionHeader(section: section) {
+                        send(ShoppingListEventCheckSection(categoryId: section.categoryId))
+                    }
+                    .padding(.bottom, 6)
                         .plainListRow(top: Spacing.betweenBlocks, horizontal: Spacing.block)
                     ForEach(Array(section.items.enumerated()), id: \.element.id) { index, item in
                         ListItemRow(item: item, send: send)
@@ -539,69 +548,5 @@ enum ShoppingListShareText {
             }
         }
         return lines.joined(separator: "\n")
-    }
-}
-
-// MARK: - List rows drawn as the charter's blocks
-
-private enum BlockPosition {
-    case single, first, middle, last
-
-    init(index: Int, count: Int) {
-        switch (index, count) {
-        case (_, 1): self = .single
-        case (0, _): self = .first
-        case (count - 1, _): self = .last
-        default: self = .middle
-        }
-    }
-
-    var roundsTop: Bool { self == .single || self == .first }
-    var roundsBottom: Bool { self == .single || self == .last }
-}
-
-/// One row's share of a list block: Surface, Trait border, radius 20 on the block's outer corners, and a Trait léger
-/// separator under every row but the last. The border of the hidden edges is pushed outside and clipped.
-private struct BlockRowBackground: View {
-    let position: BlockPosition
-
-    var body: some View {
-        let radius = Radius.block
-        let shape = UnevenRoundedRectangle(
-            topLeadingRadius: position.roundsTop ? radius : 0,
-            bottomLeadingRadius: position.roundsBottom ? radius : 0,
-            bottomTrailingRadius: position.roundsBottom ? radius : 0,
-            topTrailingRadius: position.roundsTop ? radius : 0
-        )
-        shape
-            .fill(Palette.surface)
-            .overlay { shape.strokeBorder(Palette.line, lineWidth: 1) }
-            .padding(.top, position.roundsTop ? 0 : -2)
-            .padding(.bottom, position.roundsBottom ? 0 : -2)
-            .overlay(alignment: .bottom) {
-                if !position.roundsBottom {
-                    Rectangle().fill(Palette.lineLight).frame(height: 1).padding(.horizontal, 1)
-                }
-            }
-            .clipped()
-    }
-}
-
-private extension View {
-    /// A row without background or separator, `horizontal` points from the screen edges.
-    func plainListRow(top: CGFloat = 0, horizontal: CGFloat = 0) -> some View {
-        listRowInsets(EdgeInsets(top: top, leading: horizontal, bottom: 0, trailing: horizontal))
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
-    }
-
-    /// A row of a list block, 16 points from the screen edges.
-    func blockListRow(index: Int, count: Int) -> some View {
-        listRowInsets(EdgeInsets(top: 0, leading: Spacing.block, bottom: 0, trailing: Spacing.block))
-            .listRowSeparator(.hidden)
-            .listRowBackground(
-                BlockRowBackground(position: BlockPosition(index: index, count: count))
-                    .padding(.horizontal, Spacing.block)
-            )
     }
 }

@@ -275,6 +275,9 @@ sealed interface QuestionEvent {
     /** Moves the card's stepper by one step. */
     data class StepQuantity(val increment: Boolean) : QuestionEvent
 
+    /** Selects a preset of the card (« 2 paquets »): the card stays, « Oui » then adds that quantity. */
+    data class SelectQuantity(val quantity: QuantityValue) : QuestionEvent
+
     /** Switches the card to another unit of the product ([UnitOptionUi.unit]). */
     data class SelectUnit(val unit: String) : QuestionEvent
 

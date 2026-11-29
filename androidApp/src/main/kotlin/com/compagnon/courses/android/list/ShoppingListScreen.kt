@@ -58,6 +58,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -83,6 +84,7 @@ import com.compagnon.courses.android.ui.components.ProgressBar
 import com.compagnon.courses.android.ui.components.SearchField
 import com.compagnon.courses.android.ui.components.SecondaryButton
 import com.compagnon.courses.android.ui.components.SectionBlock
+import com.compagnon.courses.android.ui.components.TextActionButton
 import com.compagnon.courses.android.ui.components.riseIn
 import com.compagnon.courses.android.ui.components.splitSpace
 import com.compagnon.courses.android.ui.illustration.HaloAnchor
@@ -115,6 +117,10 @@ fun ShoppingListScreen(
     viewModel: ShoppingListViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // « Courses terminées » saved: back to « Accueil ».
+    LaunchedEffect(viewModel) {
+        viewModel.completed.collect { onBack() }
+    }
     ShoppingListContent(
         state = state,
         onEvent = viewModel::onEvent,
@@ -465,9 +471,17 @@ private fun LoadedList(
 
             if (typed.isEmpty()) {
                 items(state.sections, key = { "section:${it.categoryId}" }) { section ->
+                    val title = section.title ?: stringResource(R.string.list_section_other)
                     SectionBlock(
-                        title = section.title ?: stringResource(R.string.list_section_other),
+                        title = title,
                         modifier = blockPadding.then(Modifier.animateItem()),
+                        action = {
+                            if (section.canCheckAll) {
+                                CheckSectionButton(title) {
+                                    onEvent(ShoppingListEvent.CheckSection(section.categoryId))
+                                }
+                            }
+                        },
                     ) {
                         // A checked line goes down to the end of its section (animation 7), the others close up.
                         LookaheadScope {
@@ -487,6 +501,18 @@ private fun LoadedList(
             }
         }
     }
+}
+
+/** « Tout cocher » at the end of a section's overline. */
+@Composable
+private fun CheckSectionButton(sectionTitle: String, onClick: () -> Unit) {
+    val description = stringResource(R.string.list_check_section_a11y, sectionTitle)
+    TextActionButton(
+        text = stringResource(R.string.list_check_section),
+        onClick = onClick,
+        textStyle = CompagnonType.Secondary.copy(fontWeight = FontWeight.SemiBold),
+        modifier = Modifier.semantics { contentDescription = description },
+    )
 }
 
 /** One line: tap toggles « acheté »; swipe either way (or the TalkBack action) deletes it. */

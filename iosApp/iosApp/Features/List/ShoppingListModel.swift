@@ -25,6 +25,11 @@ final class ShoppingListModel {
         }
     }
 
+    /// One value per « Courses terminées » once it is saved: the list screen closes.
+    var completions: SkieSwiftSharedFlow<KotlinUnit> {
+        resolveViewModel().completed
+    }
+
     func send(_ event: any ShoppingListEvent) {
         viewModel?.onEvent(event: event)
     }

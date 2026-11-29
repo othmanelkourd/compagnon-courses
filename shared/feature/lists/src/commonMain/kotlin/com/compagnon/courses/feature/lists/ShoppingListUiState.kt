@@ -42,7 +42,10 @@ data class ListSectionUi(
     val categoryId: String?,
     val title: String?,
     val items: List<ListItemUi>,
-)
+) {
+    /** « Tout cocher » is offered while a line of the section is not checked. */
+    val canCheckAll: Boolean get() = items.any { !it.checked }
+}
 
 /**
  * One line: unchecked lines first in each section, then the checked ones.
@@ -76,6 +79,9 @@ data class UndoUi(val kind: UndoKind, val itemName: String)
 sealed interface ShoppingListEvent {
     data class ToggleChecked(val itemId: String) : ShoppingListEvent
 
+    /** « Tout cocher »: every line of the section ([ListSectionUi.categoryId], null for « Autres ») is checked. */
+    data class CheckSection(val categoryId: String?) : ShoppingListEvent
+
     /** Soft delete; [Undo] restores the line. */
     data class Delete(val itemId: String) : ShoppingListEvent
 
@@ -94,7 +100,10 @@ sealed interface ShoppingListEvent {
     /** « Autre chose ? »: a free-text line. Blank texts are ignored. */
     data class AddFreeText(val text: String) : ShoppingListEvent
 
-    /** « Courses terminées »: checked products become purchases; unchecked lines move to the new list. */
+    /**
+     * « Courses terminées »: every line is checked and becomes a purchase, the list is closed and a new, empty one
+     * starts; then [ShoppingListViewModel.completed] tells the screen to close.
+     */
     data object CompleteList : ShoppingListEvent
 
     data object Retry : ShoppingListEvent

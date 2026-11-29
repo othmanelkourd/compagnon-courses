@@ -2214,16 +2214,6 @@
         }
       }
     },
-    "Les articles cochés sont enregistrés comme achetés. Les autres restent sur votre prochaine liste." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Checked items are saved as bought. The others stay on your next list."
-          }
-        }
-      }
-    },
     "Les questions n'ont pas pu être préparées." : {
       "localizations" : {
         "en" : {
@@ -2480,16 +2470,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yes · %@"
-          }
-        }
-      }
-    },
-    "Oui, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yes, %@"
           }
         }
       }
@@ -3373,6 +3353,36 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Tous les articles sont cochés et enregistrés comme achetés. Une nouvelle liste vide commence." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every item is checked and saved as bought. A new, empty list starts."
+          }
+        }
+      }
+    },
+    "Tout cocher" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check all"
+          }
+        }
+      }
+    },
+    "Tout cocher : " : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check all: "
           }
         }
       }

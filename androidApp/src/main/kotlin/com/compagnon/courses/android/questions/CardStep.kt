@@ -107,7 +107,7 @@ internal fun cardBannerSize(fontScale: Float): CardBannerSize? = when {
 
 /**
  * A full-screen product card: « Il vous faut du lait ? ». Swipe right or « Oui · 2 bouteilles » = yes with the
- * stepper's quantity, a preset = yes with that quantity, swipe left or « Non » = no, « Plus d'options » = the
+ * selected quantity, a preset only selects its quantity, swipe left or « Non » = no, « Plus d'options » = the
  * nuanced answers. Every answer makes the card fly off while the next one, behind it with its image
  * ([QuestionUiState.Card.nextImageKey]), comes forward. The answer buttons sit at the bottom, under the thumb,
  * « Annuler » at the bottom left. [popImage]: the product's image pops in (not when it was already on the card
@@ -151,7 +151,7 @@ internal fun CardStep(state: QuestionUiState.Card, onEvent: (QuestionEvent) -> U
                     banner = banner,
                     popImage = popImage,
                     onBannerTop = { bannerTop = it },
-                    onPreset = answerYes,
+                    onPreset = { onEvent(QuestionEvent.SelectQuantity(it)) },
                     onEvent = onEvent,
                 )
             }
@@ -289,7 +289,6 @@ private fun ProductCardBody(
                                     value = preset.label,
                                     selected = selected,
                                     subline = if (selected && card.isSameAsLastTime) usual else null,
-                                    contentDescription = stringResource(R.string.answer_yes_with_quantity, preset.label),
                                     onClick = { onPreset(preset.value) },
                                     modifier = Modifier.weight(1f),
                                 )

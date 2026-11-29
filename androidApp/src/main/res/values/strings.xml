@@ -298,7 +298,9 @@
     <string name="list_empty_text">Répondez à quelques questions, ou ajoutez un article ci-dessus.</string>
     <string name="list_complete">Courses terminées</string>
     <string name="list_complete_title">Courses terminées ?</string>
-    <string name="list_complete_text">Les articles cochés sont enregistrés comme achetés. Les autres restent sur votre prochaine liste.</string>
+    <string name="list_complete_text">Tous les articles sont cochés et enregistrés comme achetés. Une nouvelle liste vide commence.</string>
+    <string name="list_check_section">Tout cocher</string>
+    <string name="list_check_section_a11y">Tout cocher : %1$s</string>
     <string name="list_complete_confirm">Terminer</string>
     <string name="list_error_action">La modification n\'a pas pu être enregistrée</string>
     <string name="list_error_title">Liste indisponible</string>

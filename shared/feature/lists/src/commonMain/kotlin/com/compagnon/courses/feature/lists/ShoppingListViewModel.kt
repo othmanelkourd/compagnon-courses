@@ -22,8 +22,11 @@ import com.compagnon.courses.core.observability.Analytics
 import com.compagnon.courses.core.observability.AppEvent
 import com.compagnon.courses.engine.QuantityAdvisor
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -46,6 +49,11 @@ class ShoppingListViewModel(
 
     private val _state = MutableStateFlow<ShoppingListUiState>(ShoppingListUiState.Loading)
     val state: StateFlow<ShoppingListUiState> = _state.asStateFlow()
+
+    private val _completed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** One signal per « Courses terminées » once it is saved: the list screen closes. */
+    val completed: SharedFlow<Unit> = _completed.asSharedFlow()
 
     private data class Pending(val kind: UndoKind, val itemId: ListItemId, val name: String)
 
@@ -70,6 +78,9 @@ class ShoppingListViewModel(
     fun onEvent(event: ShoppingListEvent) {
         when (event) {
             is ShoppingListEvent.ToggleChecked -> toggle(ListItemId(event.itemId))
+            is ShoppingListEvent.CheckSection -> _state.value.uncheckedIdsOf(event.categoryId)
+                .takeIf { it.isNotEmpty() }
+                ?.let { ids -> action(clearsUndo = true) { lists.checkAll(ids) } }
             is ShoppingListEvent.Delete -> delete(ListItemId(event.itemId))
             ShoppingListEvent.Undo -> undo()
             ShoppingListEvent.DismissUndo -> local.value = local.value.copy(undo = null)
@@ -136,12 +147,13 @@ class ShoppingListViewModel(
         }
     }
 
-    /** « Courses terminées »: the list is closed (counts in ranges for usage statistics). */
+    /** « Courses terminées »: everything is checked and the list is closed (counts in ranges for usage statistics). */
     private fun completeList() {
         val items = latest?.list?.items.orEmpty()
         action(clearsUndo = true) {
             lists.completeList()
             analytics.logEvent(AppEvent.ListCompleted(items = items.size, checked = items.count { it.isChecked }))
+            _completed.emit(Unit)
         }
     }
 
@@ -266,3 +278,9 @@ class ShoppingListViewModel(
         ) = QuantityAdvisor(units).propose(product, null)?.quantity
     }
 }
+
+/** The lines of the section [categoryId] (null: « Autres ») not checked yet, for « Tout cocher ». */
+private fun ShoppingListUiState.uncheckedIdsOf(categoryId: String?): List<ListItemId> =
+    (this as? ShoppingListUiState.Loaded)?.sections?.firstOrNull { it.categoryId == categoryId }
+        ?.items?.filterNot { it.checked }?.map { ListItemId(it.id) }
+        .orEmpty()
