@@ -32,7 +32,7 @@ L'app applique la charte commune Android / iOS :
 ./gradlew :androidApp:installDebug # émulateur démarré au préalable, ou téléphone branché
 ```
 
-L'app ne se connecte jamais : elle n'a ni client HTTP ni permission `INTERNET`.
+L'app n'a pas de serveur ni de client HTTP. La permission `INTERNET` ne sert qu'à Firebase (rapports de plantage, statistiques d'usage sur accord), actif seulement en release et si `androidApp/google-services.json` est présent : voir « Firebase » dans le README racine. Un build debug n'envoie rien.
 
 ## Tests
 

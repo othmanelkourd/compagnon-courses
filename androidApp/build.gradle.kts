@@ -27,8 +27,8 @@ android {
         applicationId = "com.ocimio.courses"
         // Bump versionCode at every upload to the stores (CURRENT_PROJECT_VERSION on iOS); versionName is the
         // version users see (MARKETING_VERSION on iOS).
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         // Crashlytics collects nothing from debug builds (see AndroidManifest.xml).
         manifestPlaceholders["crashlyticsCollectionEnabled"] = false
     }
