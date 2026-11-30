@@ -1,6 +1,7 @@
 package com.compagnon.courses.android.navigation
 
 import androidx.navigation3.runtime.NavKey
+import com.compagnon.courses.core.observability.AppScreen
 import kotlinx.serialization.Serializable
 
 /** « Accueil »: catalog status, « Faire le point », « Ma liste ». The root of the back stack. */
@@ -66,6 +67,19 @@ internal object AppNavigation {
     /** Opens the licenses, unless they are already on top. */
     fun openLicenses(backStack: MutableList<NavKey>) {
         if (backStack.lastOrNull() != LicensesKey) backStack += LicensesKey
+    }
+
+    /**
+     * The screen reported to usage statistics for [key]; null for « Mon foyer », whose onboarding ViewModel reports
+     * each of its steps.
+     */
+    fun screenOf(key: NavKey): AppScreen? = when (key) {
+        HomeKey -> AppScreen.HOME
+        QuestionnaireKey -> AppScreen.QUESTIONNAIRE
+        ShoppingListKey -> AppScreen.LIST
+        AboutKey -> AppScreen.ABOUT
+        LicensesKey -> AppScreen.LICENSES
+        else -> null
     }
 
     /** Goes back one screen; the root stays. Returns false when there was nothing to pop. */

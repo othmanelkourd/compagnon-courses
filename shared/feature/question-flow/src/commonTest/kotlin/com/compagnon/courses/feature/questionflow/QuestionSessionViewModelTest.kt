@@ -157,13 +157,20 @@ class QuestionSessionViewModelTest {
         assertTrue(switched.units.first { it.unit == other.unit }.selected)
         assertTrue(switched.presets.all { it.value.unit == other.unit })
 
+        // A preset only selects its quantity: the same card stays until « Oui ».
+        val preset = switched.presets.last()
+        viewModel.onEvent(QuestionEvent.SelectQuantity(preset.value))
+        val chosen = assertIs<QuestionUiState.Card>(viewModel.state.value).card
+        assertEquals(card.productId, chosen.productId)
+        assertEquals(preset.value, chosen.quantity.selected.value)
+
         viewModel.onEvent(QuestionEvent.Yes())
         advanceUntilIdle()
         viewModel.onEvent(QuestionEvent.EndQuestions)
         advanceUntilIdle()
         val review = assertIs<QuestionUiState.Review>(viewModel.state.value)
         val line = review.items.first { it.productId == card.productId }
-        assertEquals(switched.quantity.selected, line.quantity)
+        assertEquals(chosen.quantity.selected, line.quantity)
         assertEquals(ItemOrigin.CARD, line.origin)
     }
 

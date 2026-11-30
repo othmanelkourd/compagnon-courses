@@ -147,7 +147,7 @@ class ShoppingListRepositoryTest {
     }
 
     @Test
-    fun completingTheListRecordsPurchasesAndCarriesUncheckedItemsOver() = runTest {
+    fun completingTheListChecksEverythingAndRecordsThePurchases() = runTest {
         val data = TestData(StandardTestDispatcher(testScheduler))
         data.installSeed()
         val list = data.lists.activeList()
@@ -164,7 +164,9 @@ class ShoppingListRepositoryTest {
         assertEquals("completed", completed.status)
         val active = data.lists.activeList()
         assertEquals(next, active.id)
-        assertEquals(setOf(apples, null), active.items.map { it.productId }.toSet())
+        assertTrue(active.items.isEmpty())
+        // The unchecked items count as bought too (« Courses terminées » checks everything).
+        assertEquals(1, data.database.householdQueries.selectPurchases(apples.value).executeAsList().size)
         val purchase = data.database.householdQueries.selectPurchases(milk.value).executeAsList().single()
         assertEquals(2000L, purchase.quantity_milli)
         assertEquals(2000.0, purchase.qty_base)
@@ -195,9 +197,22 @@ class ShoppingListRepositoryTest {
             assertEquals(2, awaitItem().items.size)
             val next = data.lists.completeList()
             var list = awaitItem()
-            while (list.id != next || list.items.size != 2) list = awaitItem()
-            assertTrue(list.items.none { it.isChecked })
+            while (list.id != next) list = awaitItem()
+            assertTrue(list.items.isEmpty())
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun checkingAllTheItemsOfASection() = runTest {
+        val data = TestData(StandardTestDispatcher(testScheduler))
+        data.installSeed()
+        val milkLine = data.lists.addProduct(milk, Quantity.of(2, bottle))
+        val appleLine = data.lists.addProduct(apples, Quantity.of(1, UnitCode.KILOGRAM))
+        data.lists.setChecked(milkLine, checked = true)
+
+        data.lists.checkAll(listOf(milkLine, appleLine))
+
+        assertTrue(data.lists.activeList().items.all { it.isChecked })
     }
 }

@@ -5,6 +5,7 @@ Ocimio est une application mobile qui prépare la liste de courses en posant des
 
 - **Apps** : logique partagée en Kotlin Multiplatform jusqu'aux ViewModels, UI native en Jetpack Compose (Android) et SwiftUI (iOS, via SKIE).
 - **Sans serveur** : tout fonctionne sur le téléphone. Le catalogue est livré avec l'app, et les listes, l'historique et le foyer restent dans la base locale, comprise dans la sauvegarde du téléphone.
+- **Observabilité facultative (Firebase)** : rapports de plantage anonymes (Crashlytics) et, seulement si l'utilisateur l'accepte, statistiques d'usage (Analytics). Sans fichier de configuration Firebase, l'app se construit et tourne sans rien envoyer, voir [Firebase](#firebase).
 
 ## Sommaire
 
@@ -13,6 +14,7 @@ Ocimio est une application mobile qui prépare la liste de courses en posant des
 - [Lancer l'app Android](#lancer-lapp-android)
 - [Lancer l'app iOS](#lancer-lapp-ios)
 - [Le catalogue](#le-catalogue)
+- [Firebase](#firebase)
 - [Tests et vérifications](#tests-et-vérifications)
 - [CI et dépendances](#ci-et-dépendances)
 - [Conventions](#conventions)
@@ -81,6 +83,20 @@ xcrun simctl launch booted com.ocimio.courses
 ## Le catalogue
 
 Les données sources du catalogue sont dans `catalog-content/` ([format et règles éditoriales](catalog-content/README.md)). L'app embarque leur projection dans `shared/core/catalog-bundle/` (`BundledSnapshots.kt`, fichier généré). À chaque changement du catalogue livré, `catalog-content/release.json` doit être incrémenté, sinon les téléphones gardent leur copie de la même release.
+
+## Firebase
+
+Firebase est facultatif. Les fichiers de configuration ne sont pas dans le dépôt : sans eux (clone, CI), les plugins Firebase ne sont pas appliqués et l'app n'envoie rien.
+
+- **Android** : télécharger `google-services.json` depuis la console Firebase et le placer dans `androidApp/`.
+- **iOS** : télécharger `GoogleService-Info.plist` et le placer dans `iosApp/iosApp/`.
+
+Ce qui est envoyé, en release seulement (les builds debug n'envoient rien) :
+
+- **Crashlytics** : plantages, erreurs journalisées par le code partagé et derniers journaux (niveau Info et plus). Aucune donnée du foyer.
+- **Analytics** : écrans vus et quelques événements avec des valeurs en tranches (`AppScreen`, `AppEvent` dans `shared/core/observability`), uniquement après l'accord de l'utilisateur (carte de l'accueil, interrupteur dans « À propos »). Pas d'identifiant publicitaire.
+
+Le code partagé ne dépend pas de Firebase : il ne connaît que les interfaces `CrashReporter` et `AnalyticsSink`, implémentées par chaque app avec le SDK natif.
 
 ## Tests et vérifications
 

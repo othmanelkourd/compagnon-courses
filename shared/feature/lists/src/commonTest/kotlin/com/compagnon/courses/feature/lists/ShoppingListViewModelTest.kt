@@ -210,12 +210,36 @@ class ShoppingListViewModelTest {
 
         viewModel.onEvent(ShoppingListEvent.ToggleChecked(milk.value))
         advanceUntilIdle()
-        viewModel.onEvent(ShoppingListEvent.CompleteList)
+        viewModel.completed.test {
+            viewModel.onEvent(ShoppingListEvent.CompleteList)
+            advanceUntilIdle()
+            // The screen is told to close once the list is saved.
+            awaitItem()
+        }
+
+        // Everything was checked: the next list starts empty.
+        assertTrue(viewModel.loaded().isEmpty)
+        assertEquals(1L, device.database.householdQueries.countPurchases().executeAsOne())
+    }
+
+    @Test
+    fun checkingAWholeSection() = test { device ->
+        device.lists.addProduct(id("lait-demi-ecreme"), Quantity.of(1, UnitCode("bottle")))
+        device.lists.addProduct(id("beurre-doux"), Quantity.of(1, UnitCode("block")))
+        device.lists.addFreeText("piles")
+        val viewModel = device.viewModel()
+        advanceUntilIdle()
+        val dairy = viewModel.loaded().sections.first { it.categoryId != null }
+        assertTrue(dairy.canCheckAll)
+
+        viewModel.onEvent(ShoppingListEvent.CheckSection(dairy.categoryId))
         advanceUntilIdle()
 
-        val next = viewModel.loaded()
-        assertEquals(1, next.itemCount)
-        assertEquals("cadeau pour Léa", next.sections.single().items.single().name)
-        assertEquals(1L, device.database.householdQueries.countPurchases().executeAsOne())
+        val checked = viewModel.loaded()
+        val section = checked.sections.first { it.categoryId == dairy.categoryId }
+        assertTrue(section.items.all { it.checked })
+        assertTrue(!section.canCheckAll)
+        // The other sections are left as they were.
+        assertEquals(1, checked.remainingCount)
     }
 }

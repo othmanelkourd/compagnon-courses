@@ -89,11 +89,8 @@ struct ProductCardScreen: View {
         return SwipeableCard(command: $command, dragEnabled: dragEnabled, onLeave: comeForward, onSwipe: answer) {
             ProductCardContent(
                 card: card, band: band, imagePops: imagePops, fills: fills, send: send,
-                onPreset: { preset in
-                    command = SwipeCommand(direction: .yes) {
-                        send(QuestionEventYes(quantity: preset.value))
-                    }
-                },
+                // A preset only selects the quantity: « Oui » (or a swipe right) then adds it.
+                onPreset: { preset in send(QuestionEventSelectQuantity(quantity: preset.value)) },
                 onBandHeight: { bandHeight = $0 }
             )
         }
@@ -312,7 +309,7 @@ struct ProductCardContent: View {
                             )
                         }
                         .buttonStyle(ChoiceTileStyle(selected: selected))
-                        .accessibilityLabel(Text("Oui, \(preset.label)"))
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
                 .padding(.top, 12)

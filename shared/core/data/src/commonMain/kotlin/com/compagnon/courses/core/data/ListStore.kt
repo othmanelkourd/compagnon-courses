@@ -125,9 +125,6 @@ internal class ListStore(private val database: CompagnonDatabase, private val id
 
     fun complete(listId: String, now: Long) = queries.completeList(now, listId)
 
-    fun moveTo(item: ListItem, listId: String) =
-        queries.moveItem(listId, queries.nextPosition(listId).executeAsOne(), item.id.value)
-
     /** Product → quantity of the last completed list (« Reprendre ma dernière liste »). */
     fun lastCompletedQuantities(): Map<ProductId, Quantity> {
         val list = queries.selectLastCompletedList().executeAsOneOrNull() ?: return emptyMap()

@@ -67,12 +67,12 @@ class CardStepTest {
     }
 
     @Test
-    fun aPresetAnswersYesWithItsQuantity() {
+    fun aPresetOnlySelectsItsQuantity() {
         setCard()
 
         composeRule.onNodeWithText("6 bouteilles").performClick()
 
-        composeRule.runOnIdle { assertEquals(listOf(QuestionEvent.Yes(bottles(6).value)), events) }
+        composeRule.runOnIdle { assertEquals(listOf(QuestionEvent.SelectQuantity(bottles(6).value)), events) }
     }
 
     @Test

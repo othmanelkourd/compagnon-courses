@@ -5,8 +5,13 @@ from the shared Kotlin code through the static `Shared` framework (SKIE), see `s
 
 ## Build and run
 
-Open `iosApp.xcodeproj`, pick the `iosApp` scheme and a simulator, then run. The app has no server and never goes
-online: the catalog ships with the app, and everything lives in the local SQLite database of the shared code.
+Open `iosApp.xcodeproj`, pick the `iosApp` scheme and a simulator, then run. The app has no server: the catalog ships
+with the app, and everything lives in the local SQLite database of the shared code.
+
+Firebase is optional (crash reports, and usage statistics with the user's consent). It only starts in Release builds
+that contain `iosApp/GoogleService-Info.plist`, downloaded from the Firebase console and never committed; a Debug build
+sends nothing. The Swift implementations are in `iosApp/App/Observability/`, and the **Upload dSYM to Crashlytics** build
+phase sends the symbols in Release. See « Firebase » in the root README.
 
 The **Compile Kotlin Framework** build phase runs `./gradlew :shared:umbrella:embedAndSignAppleFrameworkForXcode` from
 the repository root, before the Swift sources compile. It writes `Shared.framework` to

@@ -3,7 +3,10 @@ package com.compagnon.courses.shared
 import app.cash.sqldelight.db.SqlDriver
 import com.compagnon.courses.core.data.CatalogScope
 import com.compagnon.courses.core.data.CatalogUpdater
+import com.compagnon.courses.core.observability.Analytics
+import com.compagnon.courses.core.testing.RecordingAnalyticsSink
 import com.compagnon.courses.core.testing.createInMemoryDriver
+import com.compagnon.courses.feature.about.PrivacyViewModel
 import com.compagnon.courses.feature.catalog.CatalogStatusViewModel
 import com.compagnon.courses.feature.lists.ShoppingListUiState
 import com.compagnon.courses.feature.lists.ShoppingListViewModel
@@ -105,6 +108,53 @@ class SharedModulesTest {
                 },
             ).step,
         )
+        app.close()
+    }
+
+    @Test
+    fun sharedGraphProvidesThePrivacyChoices() = runTest {
+        val sink = RecordingAnalyticsSink()
+        val app = koinApplication {
+            modules(sharedModules(CatalogScope.forDevice("fr-FR"), analyticsSink = sink) + inMemoryDatabaseModule())
+        }
+
+        val privacy = app.koin.get<PrivacyViewModel>()
+        assertTrue(privacy.state.first { it.askConsent }.statisticsAvailable)
+        app.close()
+    }
+
+    @Test
+    fun withoutFirebaseTheAppDoesNotAskForConsent() = runTest {
+        val app = koinApplication { modules(sharedModules(CatalogScope.forDevice("fr-FR")) + inMemoryDatabaseModule()) }
+
+        val privacy = app.koin.get<PrivacyViewModel>()
+        testScheduler.advanceUntilIdle()
+        assertEquals(false, privacy.state.value.askConsent)
+        assertEquals(false, privacy.state.value.statisticsAvailable)
+        app.close()
+    }
+
+    @Test
+    fun aCompletedSessionIsReportedOnceConsented() = runTest {
+        val sink = RecordingAnalyticsSink()
+        val app = koinApplication {
+            modules(sharedModules(CatalogScope.forDevice("fr-FR"), analyticsSink = sink) + inMemoryDatabaseModule())
+        }
+        app.koin.get<Analytics>().setCollectionEnabled(true)
+
+        val questions = app.koin.get<QuestionSessionViewModel>()
+        assertIs<QuestionUiState.Meta>(questions.state.first { it != QuestionUiState.Loading })
+        questions.onEvent(QuestionEvent.AnswerMeta(7))
+        questions.onEvent(QuestionEvent.AnswerMeta(2))
+        questions.onEvent(QuestionEvent.AnswerMeta(0))
+        questions.onEvent(QuestionEvent.EndQuestions)
+        questions.onEvent(QuestionEvent.Confirm)
+        questions.state.first { it is QuestionUiState.Done }
+
+        assertEquals(listOf("session_started", "session_completed"), sink.eventNames)
+        val completed = sink.events.last().second
+        assertEquals(setOf("answered", "items_added", "duration"), completed.keys)
+        assertEquals("0", completed["items_added"])
         app.close()
     }
 }

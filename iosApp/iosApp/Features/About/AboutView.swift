@@ -1,10 +1,12 @@
 import Shared
 import SwiftUI
 
-/// « À propos »: the app and its version, the catalog of the device, what happens to the data, links and licenses.
-/// Same content as Android's `AboutScreen`. A link row is hidden while its address is empty (`AboutLinks`).
+/// « À propos »: the app and its version, what happens to the data with the « Statistiques d'usage » switch, the
+/// catalog of the device, links and licenses. Same content as Android's `AboutScreen`. A link row is hidden while its
+/// address is empty (`AboutLinks`).
 struct AboutView: View {
     let catalogStatus: CatalogStatusUiState
+    @Bindable var privacy: PrivacyModel
     let onOpenLicenses: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -45,11 +47,23 @@ struct AboutView: View {
             .padding(.vertical, 8)
 
             BlockSection(title: Text("Vos données")) {
-                TextBlock(text: Text("""
-                    Tout reste sur votre téléphone\u{00A0}: Ocimio n'a pas de compte, ne se connecte pas à internet et \
-                    ne collecte aucune donnée. Vos listes et votre historique font partie de la sauvegarde de votre \
-                    téléphone.
-                    """))
+                VStack(spacing: 0) {
+                    Text("""
+                        Vos listes, vos réponses et votre foyer restent sur votre téléphone\u{00A0}: \
+                        Ocimio n'a pas de compte. Si l'app plante, un rapport anonyme est envoyé à Google Firebase \
+                        pour corriger le problème. Les statistiques d'usage ne sont envoyées que si vous l'acceptez. \
+                        Vos listes et votre historique font partie de la sauvegarde de votre téléphone.
+                        """)
+                        .textStyle(.bodyCompact)
+                        .foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(16)
+                    if privacy.state.statisticsAvailable {
+                        BlockDivider()
+                        usageStatisticsToggle
+                    }
+                }
+                .blockStyle()
             }
 
             if let localVersion = catalogStatus.version {
@@ -74,6 +88,28 @@ struct AboutView: View {
                 .blockStyle()
             }
         }
+    }
+
+    /// The « Statistiques d'usage » switch (only in builds with Firebase).
+    private var usageStatisticsToggle: some View {
+        Toggle(isOn: $privacy.usageStatistics) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Statistiques d'usage")
+                    .textStyle(.listRow)
+                    .foregroundStyle(Palette.ink)
+                Text("""
+                    Anonymes\u{00A0}: écrans ouverts, durée des questionnaires. Jamais vos réponses ni \
+                    votre foyer.
+                    """)
+                    .textStyle(.secondary)
+                    .foregroundStyle(Palette.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .tint(Palette.basil)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(minHeight: 56)
     }
 }
 

@@ -93,6 +93,12 @@ class ShoppingListRepository(
         lists.setChecked(itemId, checked, now, product, catalog.units())
     }
 
+    /** « Tout cocher » in a section: every item of [itemIds] not checked yet is checked. */
+    suspend fun checkAll(itemIds: Collection<ListItemId>) = write { now ->
+        val units = catalog.units()
+        itemIds.forEach { lists.setChecked(it, checked = true, now = now, product = null, units = units) }
+    }
+
     /** Soft delete: [restore] undoes it. */
     suspend fun delete(itemId: ListItemId) = write { now -> lists.delete(itemId, now) }
 
@@ -102,15 +108,18 @@ class ShoppingListRepository(
     }
 
     /**
-     * « Courses terminées »: every checked product becomes a confirmed purchase (`purchase_event`, statistics
-     * updated), the list is completed and a new active list takes the unchecked items. Returns the new list.
+     * « Courses terminées »: the items not checked yet are checked, every product becomes a confirmed purchase
+     * (`purchase_event`, statistics updated), and the list is completed. A new, empty active list follows; its id is
+     * returned.
      */
     suspend fun completeList(): ListId = write { now ->
         val list = lists.ensureActiveList(now)
         val units = catalog.units()
         val at = Instant.fromEpochMilliseconds(now)
-        val items = lists.items(list.id)
-        items.filter { it.isChecked }.forEach { item ->
+        lists.items(list.id).filterNot { it.isChecked }.forEach { item ->
+            lists.setChecked(item.id, checked = true, now = now, product = null, units = units)
+        }
+        lists.items(list.id).forEach { item ->
             val productId = item.productId ?: return@forEach
             val quantity = item.quantity ?: return@forEach
             val product = catalog.product(productId)
@@ -128,9 +137,7 @@ class ShoppingListRepository(
             }
         }
         lists.complete(list.id, now)
-        val next = lists.ensureActiveList(now)
-        items.filterNot { it.isChecked }.forEach { lists.moveTo(it, next.id) }
-        ListId(next.id)
+        ListId(lists.ensureActiveList(now).id)
     }
 
     private suspend fun <T> write(block: (now: Long) -> T): T = withContext(context) {

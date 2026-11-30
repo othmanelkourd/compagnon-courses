@@ -1,0 +1,6 @@
+-- Version 3 -> 4: the app settings, starting with the consent to usage statistics (not asked yet).
+CREATE TABLE app_settings (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    analytics_consent INTEGER,
+    consent_updated_at INTEGER
+);

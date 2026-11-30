@@ -1,5 +1,8 @@
 package com.compagnon.courses.shared
 
+import com.compagnon.courses.core.observability.Analytics
+import com.compagnon.courses.core.observability.AppScreen
+import com.compagnon.courses.feature.about.PrivacyViewModel
 import com.compagnon.courses.feature.lists.ShoppingListViewModel
 import com.compagnon.courses.feature.onboarding.AppGateViewModel
 import com.compagnon.courses.feature.onboarding.OnboardingMode
@@ -51,4 +54,26 @@ class OnboardingViewModelProvider {
     fun create(mode: OnboardingMode): OnboardingViewModel = KoinPlatform.getKoin().get { parametersOf(mode) }
 
     fun create(mode: OnboardingMode, owner: ViewModelOwner): OnboardingViewModel = create(mode).also(owner::own)
+}
+
+/**
+ * Resolves [PrivacyViewModel] from Koin for Swift. Requires [doInitKoin]. One for the home card and one for
+ * « À propos »: both follow the same stored answer.
+ */
+class PrivacyViewModelProvider {
+
+    fun create(): PrivacyViewModel = KoinPlatform.getKoin().get()
+
+    fun create(owner: ViewModelOwner): PrivacyViewModel = create().also(owner::own)
+}
+
+/**
+ * Reports the screens of the Swift navigation to usage statistics (dropped without consent, see `Analytics`).
+ * Requires [doInitKoin].
+ */
+class ScreenReporter {
+
+    fun report(screen: AppScreen) {
+        KoinPlatform.getKoin().get<Analytics>().logScreen(screen)
+    }
 }

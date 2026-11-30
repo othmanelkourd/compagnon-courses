@@ -227,7 +227,9 @@
     <string name="list_empty_text">Answer a few questions, or add an item above.</string>
     <string name="list_complete">Shopping done</string>
     <string name="list_complete_title">Shopping done?</string>
-    <string name="list_complete_text">Checked items are saved as bought. The others stay on your next list.</string>
+    <string name="list_complete_text">Every item is checked and saved as bought. A new, empty list starts.</string>
+    <string name="list_check_section">Check all</string>
+    <string name="list_check_section_a11y">Check all: %1$s</string>
     <string name="list_complete_confirm">Finish</string>
     <string name="list_error_action">The change could not be saved</string>
     <string name="list_error_title">List unavailable</string>
@@ -413,12 +415,20 @@
         <item quantity="other">%d essentials</item>
     </plurals>
 
+    <!-- Consent to usage statistics (home card) -->
+    <string name="consent_title">Help improve Ocimio?</string>
+    <string name="consent_body">Share anonymous usage statistics: screens opened, questionnaire duration. Never your answers or your household. You can change this at any time in “About”.</string>
+    <string name="consent_accept">Accept</string>
+    <string name="consent_refuse">Decline</string>
+
     <!-- À propos, licences (ADR-013) -->
     <string name="about_open">About Ocimio</string>
     <string name="about_title">About</string>
     <string name="about_version">Version %1$s (%2$s)</string>
     <string name="about_data_title">Your data</string>
-    <string name="about_data_body">Everything stays on your phone: Ocimio has no account, never goes online and collects no data. Your lists and history are part of your phone\'s backup.</string>
+    <string name="about_data_body">Your lists, answers and household stay on your phone: Ocimio has no account. If the app crashes, an anonymous report is sent to Google Firebase so the problem can be fixed. Usage statistics are only sent if you agree. Your lists and history are part of your phone\'s backup.</string>
+    <string name="about_usage_statistics">Usage statistics</string>
+    <string name="about_usage_statistics_body">Anonymous: screens opened, questionnaire duration. Never your answers or your household.</string>
     <string name="about_catalog_title">Catalog</string>
     <string name="about_catalog_body">%1$s · version %2$s</string>
     <string name="about_more_title">More</string>

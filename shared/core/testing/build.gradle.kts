@@ -1,5 +1,5 @@
 // Test support shared by the tests of the shared modules: in-memory databases, a seed-shaped catalog,
-// and a controllable clock. Only ever a test dependency (never shipped in an app).
+// a controllable clock, and a recording analytics sink. Only ever a test dependency (never shipped in an app).
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
 plugins {
@@ -18,6 +18,7 @@ kotlin {
             api(projects.shared.core.catalogBundle)
             api(projects.shared.core.catalogFormat)
             api(projects.shared.core.database)
+            api(projects.shared.core.observability)
         }
         // Android host tests run on the JVM: the JDBC driver works there too.
         jvmMain.dependencies {

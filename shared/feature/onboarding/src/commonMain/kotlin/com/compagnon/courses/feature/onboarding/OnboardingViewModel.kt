@@ -14,6 +14,9 @@ import com.compagnon.courses.core.model.Product
 import com.compagnon.courses.core.model.ProductId
 import com.compagnon.courses.core.model.format.capitalizedFirst
 import com.compagnon.courses.core.model.illustration.Illustrations
+import com.compagnon.courses.core.observability.Analytics
+import com.compagnon.courses.core.observability.AppEvent
+import com.compagnon.courses.core.observability.AppScreen
 import com.compagnon.courses.engine.SessionContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,7 +43,11 @@ class OnboardingViewModel(
     private val households: HouseholdRepository,
     private val catalog: CatalogRepository,
     private val scope: CatalogScope,
+    private val analytics: Analytics = Analytics.NONE,
 ) : ViewModel() {
+
+    /** The step last reported to usage statistics (one `screen_view` per step shown). */
+    private var reportedStep: OnboardingStep? = null
 
     private val _state = MutableStateFlow<OnboardingUiState>(OnboardingUiState.Loading)
     val state: StateFlow<OnboardingUiState> = _state.asStateFlow()
@@ -240,7 +247,10 @@ class OnboardingViewModel(
             step == OnboardingStep.WELCOME -> go(OnboardingStep.HOUSEHOLD, returnTo = null)
             step == OnboardingStep.HOUSEHOLD && draft!!.let { it.adults + it.babies + it.children + it.teens } < 1 -> Unit
             returnTo != null && SECTIONS.values.any { it.last() == step } -> save { go(returnTo, returnTo = null) }
-            step == OnboardingStep.RHYTHM -> save { go(OnboardingStep.RECAP, returnTo = null) }
+            step == OnboardingStep.RHYTHM -> save {
+                analytics.logEvent(AppEvent.OnboardingCompleted(firstRun = mode == OnboardingMode.FIRST_RUN))
+                go(OnboardingStep.RECAP, returnTo = null)
+            }
             else -> FLOW.getOrNull(FLOW.indexOf(step) + 1)?.let { go(it, returnTo = returnTo) }
         }
     }
@@ -291,6 +301,7 @@ class OnboardingViewModel(
         if (mode != OnboardingMode.FIRST_RUN) return
         run(saving = true) {
             households.skipSetup()
+            analytics.logEvent(AppEvent.OnboardingPostponed)
             onboarded = true
             exit(OnboardingExit.HOME)
         }
@@ -497,6 +508,10 @@ class OnboardingViewModel(
         val current = draft ?: return
         val setup = current.toSetup()
         val step = screen.step
+        if (step != reportedStep) {
+            reportedStep = step
+            analytics.logScreen(step.toScreen())
+        }
         val number = STEP_NUMBERS[step]
         _state.value = OnboardingUiState.Ready(
             mode = mode,
@@ -666,4 +681,16 @@ class OnboardingViewModel(
             OnboardingStep.RHYTHM to 4,
         )
     }
+}
+
+private fun OnboardingStep.toScreen(): AppScreen = when (this) {
+    OnboardingStep.WELCOME -> AppScreen.ONBOARDING_WELCOME
+    OnboardingStep.OVERVIEW -> AppScreen.ONBOARDING_OVERVIEW
+    OnboardingStep.HOUSEHOLD -> AppScreen.ONBOARDING_HOUSEHOLD
+    OnboardingStep.DIET -> AppScreen.ONBOARDING_DIET
+    OnboardingStep.AVOID -> AppScreen.ONBOARDING_AVOID
+    OnboardingStep.ESSENTIALS -> AppScreen.ONBOARDING_ESSENTIALS
+    OnboardingStep.RECURRING -> AppScreen.ONBOARDING_RECURRING
+    OnboardingStep.RHYTHM -> AppScreen.ONBOARDING_RHYTHM
+    OnboardingStep.RECAP -> AppScreen.ONBOARDING_RECAP
 }

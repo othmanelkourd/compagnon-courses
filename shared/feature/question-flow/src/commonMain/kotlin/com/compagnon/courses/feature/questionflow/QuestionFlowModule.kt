@@ -15,6 +15,13 @@ import kotlin.native.HiddenFromObjC
 @HiddenFromObjC
 val questionFlowModule: Module = module {
     viewModel {
-        QuestionSessionViewModel(questions = get(), catalog = get(), lists = get(), scope = get(), clock = get())
+        QuestionSessionViewModel(
+            questions = get(),
+            catalog = get(),
+            lists = get(),
+            scope = get(),
+            clock = get(),
+            analytics = get(),
+        )
     }
 }

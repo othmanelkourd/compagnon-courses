@@ -4,9 +4,15 @@ import SwiftUI
 @main
 struct CompagnonApp: App {
     init() {
-        // Starts the shared Koin graph (database, repositories, ViewModels) before any view exists, and installs the
-        // catalog bundled in the app. The device language picks the catalog locale (French, otherwise English).
-        doInitKoin(deviceLanguage: Locale.current.identifier)
+        // Firebase first (crash reports, usage statistics with consent), then the shared Koin graph (database,
+        // repositories, ViewModels) before any view exists, which installs the catalog bundled in the app. The device
+        // language picks the catalog locale (French, otherwise English).
+        let telemetry = Telemetry.start()
+        doInitKoin(
+            deviceLanguage: Locale.current.identifier,
+            crashReporter: telemetry.crashReporter,
+            analyticsSink: telemetry.analyticsSink
+        )
         FontName.verifyRegistered()
     }
 

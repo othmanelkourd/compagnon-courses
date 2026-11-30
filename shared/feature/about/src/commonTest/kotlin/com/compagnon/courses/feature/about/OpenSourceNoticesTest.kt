@@ -24,7 +24,11 @@ class OpenSourceNoticesTest {
         assertTrue("Fluent Emoji" in androidNames && "Fluent Emoji" in iosNames)
         assertTrue("JSpecify" in androidNames && "JSpecify" !in iosNames)
         assertTrue("SKIE" in iosNames && "SKIE" !in androidNames)
-        assertEquals(listOf("mit-fluent", "ofl-figtree", "ofl-bricolage", "apache-2.0"), ios.map { it.license.id })
+        assertEquals(
+            listOf("mit-fluent", "ofl-figtree", "ofl-bricolage", "apache-2.0", "zlib-nanopb"),
+            ios.map { it.license.id },
+        )
+        assertTrue("nanopb" in iosNames && "Checker Framework qualifiers" !in iosNames)
         assertTrue(android.all { it.components.isNotEmpty() })
     }
 

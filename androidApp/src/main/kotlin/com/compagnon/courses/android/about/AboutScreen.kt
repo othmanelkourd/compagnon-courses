@@ -19,8 +19,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,21 +52,30 @@ import com.compagnon.courses.android.ui.theme.CompagnonColors
 import com.compagnon.courses.android.ui.theme.CompagnonSpacing
 import com.compagnon.courses.android.ui.theme.CompagnonType
 import com.compagnon.courses.feature.about.AboutLinks
+import com.compagnon.courses.feature.about.PrivacyUiState
+import com.compagnon.courses.feature.about.PrivacyViewModel
 import com.compagnon.courses.feature.catalog.CatalogStatusUiState
 import com.compagnon.courses.feature.catalog.CatalogStatusViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
-/** « À propos »: the app and its version, the catalog of the device, what happens to the data, links and licenses. */
+/**
+ * « À propos »: the app and its version, what happens to the data with the « Statistiques d'usage » switch, the
+ * catalog of the device, links and licenses.
+ */
 @Composable
 internal fun AboutScreen(
     onBack: () -> Unit,
     onOpenLicenses: () -> Unit,
     catalogViewModel: CatalogStatusViewModel = koinViewModel(),
+    privacyViewModel: PrivacyViewModel = koinViewModel(),
 ) {
     val catalog by catalogViewModel.state.collectAsStateWithLifecycle()
+    val privacy by privacyViewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     AboutContent(
         catalog = catalog,
+        privacy = privacy,
+        onUsageStatistics = privacyViewModel::setUsageStatistics,
         versionName = BuildConfig.VERSION_NAME,
         versionCode = BuildConfig.VERSION_CODE,
         privacyPolicyUrl = AboutLinks.PRIVACY_POLICY_URL,
@@ -87,6 +99,8 @@ internal fun AboutContent(
     onOpenLicenses: () -> Unit,
     onOpenUrl: (String) -> Unit,
     onWrite: (String) -> Unit,
+    privacy: PrivacyUiState = PrivacyUiState(),
+    onUsageStatistics: (Boolean) -> Unit = {},
 ) {
     AboutScaffold(title = stringResource(R.string.about_title), onBack = onBack) {
         Column(
@@ -109,6 +123,15 @@ internal fun AboutContent(
                 color = CompagnonColors.Ink,
                 modifier = Modifier.padding(16.dp),
             )
+            if (privacy.statisticsAvailable) {
+                BlockDivider()
+                SwitchRow(
+                    title = stringResource(R.string.about_usage_statistics),
+                    body = stringResource(R.string.about_usage_statistics_body),
+                    checked = privacy.usageStatistics,
+                    onCheckedChange = onUsageStatistics,
+                )
+            }
         }
         if (catalog.version != null) {
             SectionBlock(title = stringResource(R.string.about_catalog_title)) {
@@ -181,6 +204,37 @@ internal fun AboutScaffold(title: String, onBack: () -> Unit, content: @Composab
                 content = content,
             )
         }
+    }
+}
+
+/** A setting: title and explanation, and a Basilic switch; the whole row toggles it. */
+@Composable
+private fun SwitchRow(title: String, body: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(text = title, style = CompagnonType.ListRow, color = CompagnonColors.Ink)
+            Text(text = body, style = CompagnonType.Secondary, color = CompagnonColors.InkSoft)
+        }
+        Switch(
+            checked = checked,
+            // The row handles the toggle (one target for TalkBack).
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = CompagnonColors.Surface,
+                checkedTrackColor = CompagnonColors.Basil,
+                uncheckedThumbColor = CompagnonColors.InkMuted,
+                uncheckedTrackColor = CompagnonColors.SurfaceSoft,
+                uncheckedBorderColor = CompagnonColors.LineStrong,
+            ),
+        )
     }
 }
 

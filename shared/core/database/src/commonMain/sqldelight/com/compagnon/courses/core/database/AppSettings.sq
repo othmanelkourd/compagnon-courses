@@ -1,0 +1,15 @@
+-- App settings (a single row, added in version 4). analytics_consent: the answer to « Statistiques d'usage » (NULL:
+-- not asked yet, 0: refused, 1: accepted); consent_updated_at: when it was last answered. Crash reports do not
+-- depend on it.
+CREATE TABLE app_settings (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    analytics_consent INTEGER,
+    consent_updated_at INTEGER
+);
+
+selectSettings:
+SELECT * FROM app_settings WHERE id = 1;
+
+-- Every column is written: INSERT OR REPLACE resets the omitted ones to their default.
+setAnalyticsConsent:
+INSERT OR REPLACE INTO app_settings (id, analytics_consent, consent_updated_at) VALUES (1, :consent, :updatedAt);
